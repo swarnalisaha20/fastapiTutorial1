@@ -34,6 +34,35 @@ async def upload_pdf(file: UploadFile = File(...), db: AsyncSession = Depends(ge
 
     saved_chunks_count = 0
 
+    # 2. Loop through each page of the PDF
+    for page in pdf_reader.pages:
+        text = page.extract_text()
+        if not text or not text.strip():
+            continue
+
+        # 3. Generate 3,072 vector embeddings using the async Gemini client
+        embed_resp = await ai_client.aio.models.embed_content(
+            model='gemini-embedding-001',
+            contents=text
+        )
+        vector = embed_resp.embeddings[0].values
+
+        # 4. Save into document_chunks table
+        chunk_entry = models.DocumentChunk(
+            filename=file.filename,
+            chunk_text=text,
+            embedding=vector
+        )
+        db.add(chunk_entry)
+        saved_chunks_count += 1
+
+    await db.commit()
+
+    return {
+        "message": f"Successfully processed {file.filename}",
+        "pages_indexed": saved_chunks_count
+    }
+
 
 #Tool 1: define a regular python function (As our AI Tool)
 def get_current_weather(city: str) ->str:
