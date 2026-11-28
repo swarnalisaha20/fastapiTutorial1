@@ -64,6 +64,41 @@ async def upload_pdf(file: UploadFile = File(...), db: AsyncSession = Depends(ge
     }
 
 
+@router.post("/ask-pdf")
+async def ask_pdf(query_data: schemas.SearchQuery, db: AsyncSession = Depends(get_db)):
+    """Asks questions specifically to your uploaded PDF documents using vector search."""
+
+    # ---------------------------------------------------------
+    # STEP 1: RETRIEVE (Vector Search in PostgreSQL document_chunks)
+    # ---------------------------------------------------------
+    # 1a. Turn user question into 3,072 numbers
+    question_embed = await ai_client.aio.models.embed_content(
+        model='gemini-embedding-001',
+        contents=query_data.question
+    )
+    q_vector = question_embed.embeddings[0].values
+
+    # 1b. Vector search in document_chunks table for top 2 relevant pages/chunks
+    query = (
+        select(models.DocumentChunk)
+        .where(models.DocumentChunk.embedding.isnot(None))
+        .order_by(models.DocumentChunk.embedding.cosine_distance(q_vector))
+        .limit(2)
+    )
+    result = await db.execute(query)
+    matching_chunks = result.scalars().all()
+
+    if not matching_chunks:
+        return {"answer": "No relevant information found in uploaded documents"}
+
+    # ---------------------------------------------------------
+    # STEP 2: AUGMENT (Combine user question + retrieved excerpts)
+    # ---------------------------------------------------------
+    context = "\n\n---\n\n".join(
+        [f"Source ({c.filename}):\n{c.chunk_text}" for c in matching_chunks]
+    )
+
+
 #Tool 1: define a regular python function (As our AI Tool)
 def get_current_weather(city: str) ->str:
     city_lower = city.lower()
