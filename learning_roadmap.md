@@ -5,8 +5,8 @@
 1. Always teach **step-by-step** in **small, easy English**.
 2. Frequently use **Laravel analogies** (Eloquent, Migrations, Form Requests, Controllers) to explain new Python/FastAPI concepts.
 3. Stop and wait for the user to complete each step before giving the next one.
-4. **Current Status:** The user has completed FastAPI Basics, PostgreSQL CRUD, Project Refactoring, and GenAI Phase 1 (System Prompts, Structured Output, Few-Shot Prompting).
-5. **Resume point:** The user is currently on **Phase 2: RAG & Embeddings (Task 1: Testing `/notes/ai/embed`, then Task 2: pgvector setup)**. See `pending_tasks.md` for the exact code and next steps!
+4. **Current Status:** The user has completed FastAPI Basics, PostgreSQL CRUD, Project Refactoring, GenAI Phase 1–3 (Prompts, RAG with Notes, Autonomous Multi-Tool Agent), and has written the Document RAG endpoints (`/upload-pdf` and `/ask-pdf`).
+5. **Resume point:** The user needs to fix a 1-line typo in `routers/notes.py` (`content=prompt` ➔ `contents=prompt`), test `/upload-pdf` and `/ask-pdf` with the sample PDF test cases in `pending_tasks.md`, and then move to Production GenAI topics. See `handover.md` and `pending_tasks.md` for details!
 
 ---
 
@@ -39,7 +39,7 @@
 
 ---
 
-### ⏳ Module 5: GenAI Phase 2 (RAG & Embeddings) — CURRENT FOCUS
+### ✅ Module 5: GenAI Phase 2 (RAG & Embeddings)
 - [x] **Task 1:** Test text embeddings using `gemini-embedding-001` (Route: `POST /notes/ai/embed`)
 - [x] **Task 2:** Install `pgvector` in PostgreSQL (`CREATE EXTENSION vector;`) and in Python (`pip install pgvector`)
 - [x] **Task 3:** Add vector column to `models.py` and store embeddings in PostgreSQL
@@ -47,9 +47,24 @@
 
 ---
 
-### 🔮 Module 6: GenAI Phase 3 (AI Agents & Function Calling) — CURRENT FOCUS
+### ✅ Module 6: GenAI Phase 3 (AI Agents & Function Calling)
 - [x] Understand Function Calling / Tools
 - [x] Create Python tools the AI can execute autonomously (`get_current_weather`)
-- [x] Build a fully autonomous GenAI Assistant with multi-tool calling (Autonomous Note & Weather Agent!)
+- [x] Build a fully autonomous GenAI Assistant with async multi-tool calling (`ai_client.aio.chats.create`)
+
+---
+
+### ⏳ Module 7: GenAI Phase 4 (Document RAG — Chat with PDF) — CURRENT FOCUS
+- [x] Install `pypdf` and create `DocumentChunk` model (`models.py`)
+- [x] Build `POST /notes/upload-pdf` (in-memory parsing with `io.BytesIO` + async embedding)
+- [x] Build `POST /notes/ask-pdf` (vector retrieval on PDF chunks + grounded response)
+- [ ] Fix `contents=prompt` typo in `routers/notes.py` (line 117) and test all 6 PDF test cases in Swagger UI
+
+---
+
+### 🔮 Module 8: Production GenAI (Job-Ready Interview Prep)
+- [ ] Streaming Responses (`StreamingResponse` / SSE)
+- [ ] API Resilience & Retries (`tenacity` exponential backoff for `503` / `429` spikes)
+- [ ] Overlapping chunking strategies & Hybrid Search / Reranking / LangGraph concepts
 
 

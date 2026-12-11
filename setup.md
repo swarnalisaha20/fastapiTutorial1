@@ -50,9 +50,12 @@ GEMINI_API_KEY=your_actual_gemini_api_key_here
    CREATE EXTENSION IF NOT EXISTS vector;
    ```
 5. Restore all your previous notes & embeddings:
-   * Click the **"Open File"** icon (folder icon in the pgAdmin Query Tool toolbar).
-   * Select **`database_backup.sql`** from your cloned project folder.
-   * Press **Execute (F5)**!
+   * Because `database_backup.sql` contains `psql` meta-commands (`\restrict`, `\unrestrict`, `COPY FROM stdin`), running it inside pgAdmin Query Tool (F5) causes a syntax error at `\restrict`.
+   * **Recommended:** Restore using PowerShell `psql.exe` (replace PostgreSQL version `18` with your installed version if different):
+     ```powershell
+     & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -d fastapi_ai -f "database_backup.sql"
+     ```
+   * *(Alternative in pgAdmin Query Tool: open `database_backup.sql`, remove the `\restrict` line at the top and `\unrestrict` line at the bottom, or use pgAdmin's Restore tool.)*
    * *All tables, previous notes, and 3,072 vector embeddings are now 100% restored!*
 
 ---
@@ -78,4 +81,4 @@ Open Swagger UI in your browser:
 ---
 
 ## 🎯 Next Coding Task:
-Open **`pending_tasks.md`** and start building the final **Capstone Autonomous AI Assistant**!
+Open **`handover.md`** and **`pending_tasks.md`** to see your exact current resume point and test cases!

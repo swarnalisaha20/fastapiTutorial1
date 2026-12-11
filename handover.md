@@ -30,21 +30,27 @@
   1. `get_current_weather(city)` (External tool simulation)
   2. `save_quick_note(title, content)` (Live PostgreSQL insert with vector embedding)
   3. `search_database_notes(keyword)` (PostgreSQL text & title search)
+* ✅ **Document RAG Code Written:**
+  1. Installed `pypdf` (listed in `requirements.txt`).
+  2. Added `DocumentChunk` model in `models.py`.
+  3. Added `POST /notes/upload-pdf` and `POST /notes/ask-pdf` in `routers/notes.py`.
 
 ---
 
-## 🎯 EXACT NEXT TOPIC TO START: "Chat with Uploaded PDF" (Document RAG)
+## 🎯 EXACT NEXT STEP: Test Document RAG (`/upload-pdf` & `/ask-pdf`)
 
 The user has decided to prepare for **Remote & Kolkata Python/GenAI developer jobs**.
 The single most requested skill in interviews right now is **Document RAG (Chat with PDF)**.
 
 ### Immediate Next Tasks for the AI to guide the user through:
-See `pending_tasks.md` for full step-by-step code!
-1. **Step 1:** Install `pypdf` (`pip install pypdf` and update `requirements.txt`).
-2. **Step 2:** Add `DocumentChunk` model in `models.py` for storing document chunks and embeddings.
-3. **Step 3:** Add `POST /notes/upload-pdf` endpoint in `routers/notes.py` using `UploadFile` (like Laravel's `$request->file()`).
-4. **Step 4:** Add `POST /notes/ask-pdf` endpoint in `routers/notes.py` to search document embeddings and generate answers.
-5. **Step 5:** Test uploading and querying a real PDF in Swagger UI!
+See `pending_tasks.md` for the ready-to-use 3-page sample PDF text and 6 test cases!
+1. **Fix 1-line typo in `routers/notes.py` (line 117):** Change `content=prompt` ➔ `contents=prompt` inside `ask_pdf`.
+2. **Check `database.py` password:** Ensure the PostgreSQL password on the current machine matches line 7 of `database.py`.
+3. **Test in Swagger UI (`http://127.0.0.1:8000/docs`):** Upload the 3-page sample PDF via `POST /notes/upload-pdf` and run the 6 test cases (exact match, semantic search, multi-fact, and negative/hallucination check) on `POST /notes/ask-pdf`.
+4. **Next Learning Module (Job-Ready Production GenAI):**
+   - Streaming Responses (`StreamingResponse` / SSE)
+   - Retry & Backoff logic for API `503` spikes (`tenacity`)
+   - Overlapping text chunking for large PDFs & LangGraph / Hybrid Search concepts
 
 
 ---

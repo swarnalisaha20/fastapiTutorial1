@@ -609,6 +609,22 @@ When a user asks: *"Hey, what's the weather in Kolkata? Should I carry an umbrel
   * PDFs have multiple pages. If you call synchronous `ai_client.models.embed_content`, Python completely freezes while waiting for Google's API for every single page.
   * Using `aio` + `await` keeps your FastAPI server non-blocking and responsive to other users while Google generates the 3,072-dimension vectors.
 
+---
+
+### 33. Document RAG Architecture ("Chat with Uploaded PDF")
+
+* **1. Chunking & Indexing (`POST /notes/upload-pdf`):**
+  * **Model (`DocumentChunk`):** Stores `filename`, `chunk_text` (page content), and `embedding` (`Vector(3072)`).
+  * **Flow:** Read uploaded bytes ➔ parse pages with `PdfReader` ➔ skip empty pages ➔ embed each page with `gemini-embedding-001` ➔ save all chunks in PostgreSQL and `await db.commit()`.
+  * *Why chunk by page/paragraph?* LLMs have context limits and vector search works best when matching specific relevant sections instead of stuffing an entire 100-page PDF into one prompt.
+
+* **2. Retrieval & Grounded Answer (`POST /notes/ask-pdf`):**
+  * **Retrieve:** Embed user's question ➔ run `.order_by(models.DocumentChunk.embedding.cosine_distance(q_vector)).limit(2)` to grab top 2 matching chunks.
+  * **Augment & Generate:** Inject the retrieved `chunk_text` into a strict prompt (*"Answer ONLY using the following excerpts"*) to prevent AI **hallucinations**.
+
+* **Common SDK Gotcha (`contents` vs `content`):**
+  * In `google-genai`, both `embed_content` and `generate_content` require **`contents=...` (plural)** — passing `content=...` throws a `TypeError`.
+
 
 
 
