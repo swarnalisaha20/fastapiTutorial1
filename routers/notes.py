@@ -98,6 +98,30 @@ async def ask_pdf(query_data: schemas.SearchQuery, db: AsyncSession = Depends(ge
         [f"Source ({c.filename}):\n{c.chunk_text}" for c in matching_chunks]
     )
 
+    prompt = f"""
+    You are an expert document assistant. Answer the user's question using ONLY the following excerpts from their uploaded PDF:
+
+    --- DOCUMENT EXCERPTS ---
+    {context}
+
+    --------------------------
+
+    Question: {query_data.question}
+    """
+
+    # ---------------------------------------------------------
+    # STEP 3: GENERATE (Gemini reads the excerpts and answers!)
+    # ---------------------------------------------------------
+    response = await ai_client.aio.models.generate_content(
+        model='gemini-3.8-flash',
+        content=prompt
+    )
+
+    return {
+        "question": query_data.question,
+        "source": [c.filename for c in matching_chunks],
+        "ai_answer": response.text.strip()
+    }
 
 #Tool 1: define a regular python function (As our AI Tool)
 def get_current_weather(city: str) ->str:
