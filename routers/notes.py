@@ -7,9 +7,11 @@ import schemas
 from google import genai
 import os
 from google.genai import types
+from google.genai import errors as genai_errors
 from dotenv import load_dotenv
-from fastapi import UploadFile, File
+from fastapi import UploadFile, File, APIRouter, Depends, HTTPException
 from pypdf import PdfReader
+from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
 import io
 load_dotenv()
 
@@ -23,6 +25,21 @@ router = APIRouter(
 # AI Connection
 ai_client=genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
+@retry(
+        # Try max 3 times
+        stop=stop_after_attempt(3),
+        # Only retry 5xx server spikes (like 503)
+        wait=wait_exponential(multiplier=1, min=2, max=8),
+        # Only retry 5xx server spikes (like 503)
+        retry=retry_if_exception_type(genai_errors.ServerError),
+        # If all 3 fail, raise the final error to our try/except
+        reraise=True
+)
+async def generate_with_retry(prompt_text: str):
+    return await ai_client.aio.models.generate_content(
+        model='gemini-3.8-flash',
+        contents=prompt_text
+    )
 
 @router.post("/upload-pdf")
 async def upload_pdf(file: UploadFile = File(...), db: AsyncSession = Depends(get_db)):
@@ -112,10 +129,18 @@ async def ask_pdf(query_data: schemas.SearchQuery, db: AsyncSession = Depends(ge
     # ---------------------------------------------------------
     # STEP 3: GENERATE (Gemini reads the excerpts and answers!)
     # ---------------------------------------------------------
-    response = await ai_client.aio.models.generate_content(
-        model='gemini-3.8-flash',
-        contents=prompt
-    )
+    # response = await ai_client.aio.models.generate_content(
+    #     model='gemini-3.8-flash',
+    #     contents=prompt
+    # )
+
+    try:
+        response = await generate_with_retry(prompt)
+    except genai_errors.ServerError:
+        raise HTTPException(
+            status_code=503,
+            detail="AI service is temporarily busy. Please try again in a few second."
+        )
 
     return {
         "question": query_data.question,
