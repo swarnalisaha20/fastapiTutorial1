@@ -114,7 +114,7 @@ async def ask_pdf(query_data: schemas.SearchQuery, db: AsyncSession = Depends(ge
     # ---------------------------------------------------------
     response = await ai_client.aio.models.generate_content(
         model='gemini-3.8-flash',
-        content=prompt
+        contents=prompt
     )
 
     return {

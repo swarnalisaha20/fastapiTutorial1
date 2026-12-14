@@ -17,14 +17,14 @@
 - [x] Build a tool (e.g., an AI that can check the real-time weather or search the internet).
 - [x] Combine everything: Build a fully autonomous AI Assistant (`POST /notes/ai/autonomus-agent` with `aio` multi-tool calling).
 
-## Phase 4: Document RAG (Chat with PDF) — CURRENT STEP
+## Phase 4: Document RAG (Chat with PDF)
 - [x] Install `pypdf` and create `DocumentChunk` model (`models.py`) with `Vector(3072)`.
 - [x] Build `POST /notes/upload-pdf` (in-memory PDF parsing + async embedding storage).
 - [x] Build `POST /notes/ask-pdf` (cosine similarity search + grounded answer).
-- [ ] Fix `contents=prompt` typo in `/ask-pdf` and test all PDF scenarios in Swagger UI.
+- [x] Fix `contents=prompt` typo in `/ask-pdf` and test PDF Document RAG in Swagger UI.
 
-## Phase 5: Production GenAI (Job-Ready Interview Skills)
-- [ ] Streaming responses using FastAPI `StreamingResponse` (Server-Sent Events / SSE).
-- [ ] Resilience & Retry logic with exponential backoff (handling `503 UNAVAILABLE` / `429` errors).
-- [ ] Smarter text chunking (overlapping character/paragraph splits instead of full-page chunks).
-- [ ] Agent orchestration concepts (LangGraph / Hybrid Search / Reranking / Evaluation).
+## Phase 5: Production GenAI (Job-Ready Interview Skills) — CURRENT STEP
+- [ ] **Task 1:** Resilience & Retry logic with exponential backoff (`tenacity` + `HTTPException` for `503 UNAVAILABLE` / `429` errors).
+- [ ] **Task 2:** Streaming responses using FastAPI `StreamingResponse` (Server-Sent Events / SSE).
+- [ ] **Task 3:** Smarter text chunking (overlapping character/paragraph splits instead of full-page chunks).
+- [ ] **Task 4:** Chat memory + Agent orchestration concepts (LangChain / LangGraph / Hybrid Search / Reranking / Evaluation).

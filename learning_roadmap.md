@@ -5,8 +5,8 @@
 1. Always teach **step-by-step** in **small, easy English**.
 2. Frequently use **Laravel analogies** (Eloquent, Migrations, Form Requests, Controllers) to explain new Python/FastAPI concepts.
 3. Stop and wait for the user to complete each step before giving the next one.
-4. **Current Status:** The user has completed FastAPI Basics, PostgreSQL CRUD, Project Refactoring, GenAI Phase 1–3 (Prompts, RAG with Notes, Autonomous Multi-Tool Agent), and has written the Document RAG endpoints (`/upload-pdf` and `/ask-pdf`).
-5. **Resume point:** The user needs to fix a 1-line typo in `routers/notes.py` (`content=prompt` ➔ `contents=prompt`), test `/upload-pdf` and `/ask-pdf` with the sample PDF test cases in `pending_tasks.md`, and then move to Production GenAI topics. See `handover.md` and `pending_tasks.md` for details!
+4. **Current Status:** The user has completed FastAPI Basics, PostgreSQL CRUD, Project Refactoring, GenAI Phase 1–3, and Document RAG (Module 7: `/upload-pdf` & `/ask-pdf`).
+5. **Resume point:** The user is starting **Module 8: Production GenAI (Job-Ready Interview Prep)** — starting with **Task 1: API Resilience & Retries (`tenacity` exponential backoff for `503` / `429` errors)**.
 
 ---
 
@@ -54,17 +54,18 @@
 
 ---
 
-### ⏳ Module 7: GenAI Phase 4 (Document RAG — Chat with PDF) — CURRENT FOCUS
+### ✅ Module 7: GenAI Phase 4 (Document RAG — Chat with PDF)
 - [x] Install `pypdf` and create `DocumentChunk` model (`models.py`)
 - [x] Build `POST /notes/upload-pdf` (in-memory parsing with `io.BytesIO` + async embedding)
 - [x] Build `POST /notes/ask-pdf` (vector retrieval on PDF chunks + grounded response)
-- [ ] Fix `contents=prompt` typo in `routers/notes.py` (line 117) and test all 6 PDF test cases in Swagger UI
+- [x] Fix `contents=prompt` typo in `routers/notes.py` and test PDF Document RAG in Swagger UI
 
 ---
 
-### 🔮 Module 8: Production GenAI (Job-Ready Interview Prep)
-- [ ] Streaming Responses (`StreamingResponse` / SSE)
-- [ ] API Resilience & Retries (`tenacity` exponential backoff for `503` / `429` spikes)
-- [ ] Overlapping chunking strategies & Hybrid Search / Reranking / LangGraph concepts
+### ⏳ Module 8: Production GenAI (Job-Ready Interview Prep) — CURRENT FOCUS
+- [ ] **Task 1: API Resilience & Retries** (`tenacity` exponential backoff + clean `HTTPException` for `503` / `429` errors)
+- [ ] **Task 2: Streaming Responses (SSE)** (FastAPI `StreamingResponse` so AI types word-by-word)
+- [ ] **Task 3: Overlapping Text Chunking** (Split large PDF pages into overlapping character chunks)
+- [ ] **Task 4: Chat Memory & Frameworks** (Conversation history in DB + LangChain / LangGraph / Hybrid Search / Reranking concepts)
 
 

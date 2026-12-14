@@ -625,6 +625,20 @@ When a user asks: *"Hey, what's the weather in Kolkata? Should I carry an umbrel
 * **Common SDK Gotcha (`contents` vs `content`):**
   * In `google-genai`, both `embed_content` and `generate_content` require **`contents=...` (plural)** — passing `content=...` throws a `TypeError`.
 
+---
+
+### 34. Why `async with SessionLocal() as db:` Instead of `Depends(get_db)` in AI Tools?
+
+* **`Depends(get_db)` (For API Route Endpoints):**
+  * **Who calls it?** FastAPI framework when an HTTP request arrives (e.g., `ask_pdf`, `create_note`).
+  * **Laravel Analogy:** Controller Method Dependency Injection (`public function store(Request $request, DatabaseManager $db)`).
+  * **Why it FAILS in AI tools:** AI tool functions (`save_quick_note`, `search_database_notes`) are called by **Gemini**, NOT by FastAPI. FastAPI's `Depends()` only works on route endpoints, and Gemini would get confused trying to fill `db` with text and crash.
+
+* **`async with SessionLocal() as db:` (For AI Tools & Background Helpers):**
+  * **Who calls it?** Your own Python tool function outside FastAPI's HTTP request lifecycle.
+  * **Laravel Analogy:** Calling `DB::table(...)` directly inside a **Queue Job**, **Artisan Command**, or standalone **Helper/Service** class.
+  * **How it works:** Opens a fresh DB session on demand, runs your query, and automatically closes/cleans up the connection when the `async with` block finishes.
+
 
 
 
