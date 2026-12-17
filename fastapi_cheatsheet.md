@@ -639,6 +639,69 @@ When a user asks: *"Hey, what's the weather in Kolkata? Should I carry an umbrel
   * **Laravel Analogy:** Calling `DB::table(...)` directly inside a **Queue Job**, **Artisan Command**, or standalone **Helper/Service** class.
   * **How it works:** Opens a fresh DB session on demand, runs your query, and automatically closes/cleans up the connection when the `async with` block finishes.
 
+---
+
+### 35. API Resilience & Exponential Backoff (`generate_with_retry` & `@retry`)
+
+* **Why do we need it?**
+  * Cloud LLM APIs occasionally return temporary `503 UNAVAILABLE` spikes. Instead of crashing immediately, production apps retry with **exponential backoff** (waiting longer between each attempt) and return a clean HTTP error if all tries fail.
+  * *Laravel Analogy:* `Http::retry(3, 2000)->post(...)` wrapped in `try / catch` returning `abort(503, ...)`.
+
+* **How `@retry(...)` (from `tenacity`) works:**
+  * `@retry` is a **Python Decorator** (like Laravel Middleware) that wraps `generate_with_retry` in an automatic async retry loop.
+  * `stop=stop_after_attempt(3)` ➔ **3 total API hits** (1 initial call + 2 retries; if Attempt 1 succeeds, it only calls once).
+  * `wait=wait_exponential(multiplier=1, min=2, max=8)` ➔ Non-blocking wait: **2s** after 1st fail ➔ **4s** after 2nd fail.
+  * `retry=retry_if_exception_type(genai_errors.ServerError)` ➔ Only retries Google server spikes (`5xx`), NOT bad requests or code bugs.
+  * `reraise=True` ➔ After 3 failed tries, re-raises the original `ServerError` so your route's `except` block can handle it cleanly.
+
+* **Understanding `google.genai.errors` (`genai_errors`):**
+  * `genai_errors.ServerError` ➔ **5xx** errors (`500`, `503 UNAVAILABLE`, `504`) — Google's server is busy, safe to retry!
+  * `genai_errors.ClientError` ➔ **4xx** errors (`400`, `401/403` bad key, `404` wrong model, `429` quota) — your request issue.
+  * `genai_errors.APIError` ➔ Parent class of both `ServerError` and `ClientError`.
+
+* **Clean Route Pattern:**
+  ```python
+  try:
+      response = await generate_with_retry(prompt)
+  except genai_errors.ServerError:
+      raise HTTPException(status_code=503, detail="AI service is temporarily busy. Please try again.")
+  ```
+
+---
+
+### 36. Streaming Responses (`StreamingResponse` & `yield`) — Interview Quick Notes
+
+* **Why stream?** Instead of making the user wait 3–6s for the full paragraph, FastAPI sends each AI token/chunk live as it arrives (ChatGPT effect).
+* **`return` vs `yield`:**
+  * `return` finishes the function and sends one final answer.
+  * `yield` turns a function into a **Generator** — it sends one piece and **pauses** (like a bookmark) until the next piece is requested.
+* **Why 2 functions (`chat_stream` + inner `token_generator`)?**
+  * A single function **cannot** both `return StreamingResponse(...)` and `yield chunk.text`.
+  * `chat_stream` returns `StreamingResponse(...)` immediately to open the HTTP pipe; inner `token_generator` yields words over time (putting it inside lets it read `request.message` directly).
+* **How pause & resume work automatically (called ONLY ONCE):**
+  * Calling `token_generator()` inside `StreamingResponse(token_generator())` **does NOT restart it multiple times** — it creates **one** paused Generator object.
+  * FastAPI's `StreamingResponse` runs a loop (`async for`) asking for the next piece; Python freezes at `yield` and resumes from that exact line for each new chunk.
+* **Error handling in streams:**
+  * Always put `try / except` **inside** `token_generator()` and `yield` a fallback message on `ServerError` — because `200 OK` headers are already sent once streaming starts (otherwise `curl` drops with error `18`).
+* **`models.generate_content_stream` vs `chats.create` (`send_message_stream`):**
+  * One-off prompt ➔ `await ai_client.aio.models.generate_content_stream(...)`
+  * With tools or chat history ➔ `chat = ai_client.aio.chats.create(...)` then `await chat.send_message_stream(...)`
+  * *Media types:* `text/plain` (simple text/terminal `curl.exe -N`) vs `text/event-stream` with `f"data: {chunk.text}\n\n"` (SSE for React/Next.js frontends).
+
+  | Normal | Streaming |
+  | :--- | :--- |
+  | `await ai_client.aio.models.generate_content(...)` | `await ai_client.aio.models.generate_content_stream(...)` |
+  | `await chat.send_message(...)` | `await chat.send_message_stream(...)` |
+
+---
+
+### 37. Repeating / Follow-Up Questions on 1 Topic (`generate_content` vs `send_message`)
+
+* **Use `chats.create` + `send_message` (or `send_message_stream`)** when talking repeatedly on the same topic.
+  * **`generate_content`** = **No memory.** Every call is stateless and forgets previous questions.
+  * **`chats.create` + `send_message`** = **Keeps conversation memory.** Gemini remembers earlier turns (e.g., Turn 1: *"What is pgvector?"* $\to$ Turn 2: *"Give an example of it"*).
+* **Web API / Interview Note:** In FastAPI, a `chat` object created inside a route dies when the HTTP request ends. For real multi-turn web apps, save messages in **PostgreSQL/Redis** and pass them into `chats.create(..., history=saved_messages)` on the next request.
+
 
 
 

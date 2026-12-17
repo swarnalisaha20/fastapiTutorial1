@@ -13,6 +13,7 @@ from fastapi import UploadFile, File, APIRouter, Depends, HTTPException
 from pypdf import PdfReader
 from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
 import io
+from fastapi.responses import StreamingResponse
 load_dotenv()
 
 
@@ -147,6 +148,31 @@ async def ask_pdf(query_data: schemas.SearchQuery, db: AsyncSession = Depends(ge
         "source": [c.filename for c in matching_chunks],
         "ai_answer": response.text.strip()
     }
+
+
+#instead of displaying only loading, show the streaming before final answer
+@router.post("/ai/chat-stream")
+async def chat_stream(request: schemas.PromptRequest):
+    """Streams Gemini's answer chunk-by-chunk as it is generated."""
+
+    async def token_generator():
+        try:
+            # 1. Start the async stream from Gemini
+            stream = await ai_client.aio.models.generate_content_stream(
+                model='gemini-3.8-flash',
+                contents=request.message
+            )
+
+            # 2. Loop over each arriving piece and 'yield' it immediately
+            async for chunk in stream:
+                if chunk.text:
+                    yield chunk.text
+        except genai_errors.ServerError:
+            yield "\n[AI service is temporarily busy. please try again in a few seconds]"
+
+    # 3. Return a StreamingResponse instead of a normal dict
+    return StreamingResponse(token_generator(), media_type="text/plain")
+
 
 #Tool 1: define a regular python function (As our AI Tool)
 def get_current_weather(city: str) ->str:
