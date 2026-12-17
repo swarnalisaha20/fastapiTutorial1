@@ -42,6 +42,17 @@ async def generate_with_retry(prompt_text: str):
         contents=prompt_text
     )
 
+def split_text_into_chunks(text: str, chunk_size: int = 800, overlap: int = 150) -> list[str]:
+    """Splits long text into smaller overlapping chunks for better RAG search"""
+    chunks = []
+    start = 0
+    while start < len(text):
+        end = start + chunk_size
+        chunks.append(text[start:end])
+        start += chunk_size - overlap # Move forward, keeping 'overlap' chars from previous chunk
+    return chunks
+
+
 @router.post("/upload-pdf")
 async def upload_pdf(file: UploadFile = File(...), db: AsyncSession = Depends(get_db)):
     """Uploads a PDF, extracts text, chunks it, and saves embeddings into PostgreSQL."""
@@ -58,21 +69,23 @@ async def upload_pdf(file: UploadFile = File(...), db: AsyncSession = Depends(ge
         if not text or not text.strip():
             continue
 
-        # 3. Generate 3,072 vector embeddings using the async Gemini client
-        embed_resp = await ai_client.aio.models.embed_content(
-            model='gemini-embedding-001',
-            contents=text
-        )
-        vector = embed_resp.embeddings[0].values
+        #split each page into smaller overlapping chunks
+        for chunk in split_text_into_chunks(text):
+            # 3. Generate 3,072 vector embeddings using the async Gemini client
+            embed_resp = await ai_client.aio.models.embed_content(
+                model='gemini-embedding-001',
+                contents=chunk
+            )
+            vector = embed_resp.embeddings[0].values
 
-        # 4. Save into document_chunks table
-        chunk_entry = models.DocumentChunk(
-            filename=file.filename,
-            chunk_text=text,
-            embedding=vector
-        )
-        db.add(chunk_entry)
-        saved_chunks_count += 1
+            # 4. Save into document_chunks table
+            chunk_entry = models.DocumentChunk(
+                filename=file.filename,
+                chunk_text=chunk,
+                embedding=vector
+            )
+            db.add(chunk_entry)
+            saved_chunks_count += 1
 
     await db.commit()
 

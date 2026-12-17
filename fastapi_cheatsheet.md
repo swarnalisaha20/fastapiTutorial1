@@ -702,6 +702,24 @@ When a user asks: *"Hey, what's the weather in Kolkata? Should I carry an umbrel
   * **`chats.create` + `send_message`** = **Keeps conversation memory.** Gemini remembers earlier turns (e.g., Turn 1: *"What is pgvector?"* $\to$ Turn 2: *"Give an example of it"*).
 * **Web API / Interview Note:** In FastAPI, a `chat` object created inside a route dies when the HTTP request ends. For real multi-turn web apps, save messages in **PostgreSQL/Redis** and pass them into `chats.create(..., history=saved_messages)` on the next request.
 
+---
+
+### 38. Overlapping Text Chunking & Agentic AI (Interview Quick Notes)
+
+* **Interview Question: *"What is wrong with page-by-page PDF chunking?"***
+  1. **Too much noise:** If 1 page has 1,000 words covering 4 different topics, one embedding vector averages everything together, making search less accurate.
+  2. **Broken sentences:** If a sentence starts at the bottom of Page 1 and ends at the top of Page 2, cutting strictly by page breaks the meaning in half!
+* **The Fix — Fixed-Size Overlapping Chunks:**
+  * Split text into smaller pieces (e.g., `chunk_size = 800` chars) with an `overlap` (e.g., `150` chars) so the end of Chunk 1 repeats at the start of Chunk 2:
+    ```python
+    start += chunk_size - overlap
+    ```
+  * *Pro tip:* Join all PDF pages first before chunking so context across page breaks stays intact.
+
+* **Interview Question: *"Have you built Agentic AI?"***
+  * **Level 1 (Built ✅):** **Single-Agent Tool Calling** (`POST /notes/ai/autonomus-agent`) — LLM autonomously decides which backend tool (`get_current_weather`, `save_quick_note`, `search_database_notes`) to run and interacts with PostgreSQL.
+  * **Level 2 (Advanced Concept):** **Multi-Step / Multi-Agent Workflows (e.g., LangGraph)** — agents that loop to self-correct, ask for human approval, or split work across Planner/Researcher/Writer agents.
+
 
 
 
