@@ -34,3 +34,8 @@ class TicketClassification(BaseModel):
 
 class SearchQuery(BaseModel):
     question: str
+
+
+class MemoryChatRequest(BaseModel):
+    session_id: str
+    message: str

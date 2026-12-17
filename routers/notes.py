@@ -42,6 +42,57 @@ async def generate_with_retry(prompt_text: str):
         contents=prompt_text
     )
 
+
+@router.post("/ai/memory-chat")
+async def memory_chat(request: schemas.MemoryChatRequest,db: AsyncSession = Depends(get_db)):
+    """Chatbot that remembers conversation history using PostgreSQL."""
+    
+    # 1. Load previous messages for this session_id from PostgreSQL
+    query = (
+        select(models.ChatMessage)
+        .where(models.ChatMessage.session_id == request.session_id)
+        .order_by(models.ChatMessage.id)
+    )
+
+    result = await db.execute(query)
+    past_messages = result.scalars().all()
+
+    history = [
+        types.Content(
+            role=msg.role,
+            parts=[types.Part.from_text(text=msg.content)]
+        )
+        for msg in past_messages
+    ]
+
+    # 3. Create chat WITH the loaded history
+    chat = ai_client.aio.chats.create(
+        model='gemini-3.8-flash',
+        history=history
+    )
+
+    try:
+        response = await chat.send_message(request.message)
+    except genai_errors.ServerError:
+        raise HTTPException(
+            status_code=503,
+            detail = "AI service is temporarily busy. Please try again in a few seconds."
+        )
+
+    ai_reply = response.text.strip()
+
+    # 4. Save both User message and AI reply into PostgreSQL
+    db.add(models.ChatMessage(session_id=request.session_id, role="user", content=request.message))
+    db.add(models.ChatMessage(session_id=request.session_id,role="model",content=ai_reply))
+    await db.commit()
+
+    return {
+        "session_id": request.session_id,
+        "ai_answer": ai_reply,
+        "message_in_session": len(past_messages) + 2
+    }
+
+
 def split_text_into_chunks(text: str, chunk_size: int = 800, overlap: int = 150) -> list[str]:
     """Splits long text into smaller overlapping chunks for better RAG search"""
     chunks = []

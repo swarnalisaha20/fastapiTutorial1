@@ -720,6 +720,19 @@ When a user asks: *"Hey, what's the weather in Kolkata? Should I carry an umbrel
   * **Level 1 (Built ✅):** **Single-Agent Tool Calling** (`POST /notes/ai/autonomus-agent`) — LLM autonomously decides which backend tool (`get_current_weather`, `save_quick_note`, `search_database_notes`) to run and interacts with PostgreSQL.
   * **Level 2 (Advanced Concept):** **Multi-Step / Multi-Agent Workflows (e.g., LangGraph)** — agents that loop to self-correct, ask for human approval, or split work across Planner/Researcher/Writer agents.
 
+---
+
+### 39. Persistent Chat Memory in PostgreSQL (`/notes/ai/memory-chat`)
+
+* **Why?** HTTP APIs are stateless — a `chat` object created inside a route dies when the request finishes. Saving messages in PostgreSQL (`chat_messages` table: `session_id`, `role`, `content`) lets the AI remember across separate requests/page refreshes.
+  * *Laravel Analogy:* `ChatMessage::where('session_id', $id)->orderBy('id')->get()` before calling the AI.
+* **4-Step Flow:**
+  1. **Load history:** Query `ChatMessage` by `session_id` (if Turn 1 has no rows, `[]` starts a fresh chat cleanly).
+  2. **Convert to Gemini format:** `[types.Content(role=msg.role, parts=[types.Part.from_text(text=msg.content)]) ...]` *(Note: `parts=` is plural!)*.
+  3. **Call Gemini:** `chat = ai_client.aio.chats.create(model='gemini-3.8-flash', history=history)` $\to$ `await chat.send_message(request.message)`.
+  4. **Save both turns:** Insert `role="user"` and `role="model"` rows into PostgreSQL and `await db.commit()`.
+* **Production Tip:** In real apps, load only the last ~20 messages (`.limit(20)`) or summarize older messages so you don't hit token limits.
+
 
 
 
