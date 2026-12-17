@@ -23,8 +23,13 @@
 - [x] Build `POST /notes/ask-pdf` (cosine similarity search + grounded answer).
 - [x] Fix `contents=prompt` typo in `/ask-pdf` and test PDF Document RAG in Swagger UI.
 
-## Phase 5: Production GenAI (Job-Ready Interview Skills) — CURRENT STEP
-- [ ] **Task 1:** Resilience & Retry logic with exponential backoff (`tenacity` + `HTTPException` for `503 UNAVAILABLE` / `429` errors).
-- [ ] **Task 2:** Streaming responses using FastAPI `StreamingResponse` (Server-Sent Events / SSE).
-- [ ] **Task 3:** Smarter text chunking (overlapping character/paragraph splits instead of full-page chunks).
-- [ ] **Task 4:** Chat memory + Agent orchestration concepts (LangChain / LangGraph / Hybrid Search / Reranking / Evaluation).
+## Phase 5: Production GenAI (Job-Ready Interview Skills)
+- [x] **Task 1:** Resilience & Retry logic with exponential backoff (`tenacity` + `HTTPException` for `503 UNAVAILABLE` / `429` errors).
+- [x] **Task 2:** Streaming responses using FastAPI `StreamingResponse` (Server-Sent Events / SSE + `yield`).
+- [x] **Task 3:** Smarter text chunking (overlapping chunks & carry-over buffer for huge PDFs).
+- [x] **Task 4:** Persistent Chat Memory in PostgreSQL (`POST /notes/ai/memory-chat`) + Agentic/RAG interview concepts (`interview_questions.md`).
+
+## Phase 6: Interview & Portfolio Readiness — NEXT
+- [ ] Practice Mock GenAI Technical Interview (`interview_questions.md`).
+- [ ] Polish `README.md` / Dockerfile for GitHub portfolio.
+- [ ] *(Optional)* Build a small hands-on LangGraph or Hybrid Search demo.

@@ -8,7 +8,7 @@
 
 ## 👤 User Profile & Teaching Rules
 1. **Background:** 2.5 years in Laravel (PHP) + 2 months Django. Strong grasp of MVC, migrations, Eloquent, Form Requests, and controllers.
-2. **Current Level:** Finished FastAPI fundamentals, async CRUD, modular project refactoring, **GenAI Phases 1, 2, 3, and 4 (Document RAG)**! (~65–70% job-ready for Python + GenAI roles).
+2. **Current Level:** Completed FastAPI fundamentals, async CRUD, modular project refactoring, **GenAI Phases 1–4 (Prompts, Vector RAG, Autonomous Agent, Document RAG)**, AND **Module 8 / Phase 5 (Production GenAI: Retries, Streaming, Chunking, Persistent Chat Memory, Interview Concepts)**! (~90% job-ready for Python + GenAI Backend roles).
 3. **Teaching Style:**
    - Speak in **simple, easy English**.
    - Teach **step-by-step**; do NOT give massive code dumps at once.
@@ -30,27 +30,23 @@
   1. `get_current_weather(city)` (External tool simulation)
   2. `save_quick_note(title, content)` (Live PostgreSQL insert with vector embedding)
   3. `search_database_notes(keyword)` (PostgreSQL text & title search)
-* ✅ **Document RAG ("Chat with PDF"):**
-  1. Installed `pypdf` (listed in `requirements.txt`).
-  2. Added `DocumentChunk` model in `models.py`.
-  3. Built and tested `POST /notes/upload-pdf` and `POST /notes/ask-pdf` in `routers/notes.py`.
+* ✅ **Production GenAI (Module 8):**
+  1. `generate_with_retry` using `tenacity` exponential backoff + `HTTPException(503)` in `routers/notes.py`.
+  2. Streaming responses via `POST /notes/ai/chat-stream` (`StreamingResponse` + `yield`).
+  3. Overlapping chunking & carry-over buffer design for large PDFs.
+  4. Persistent Chat Memory (`ChatMessage` model + `POST /notes/ai/memory-chat`).
+  5. Created `interview_questions.md` with 12 core GenAI interview Q&As.
 
 ---
 
-## 🎯 EXACT NEXT STEP: Module 8 — Production GenAI (Job-Ready Interview Prep)
+## 🎯 EXACT NEXT STEP: Mock Interview & Portfolio Polish
 
-The user has completed ~65–70% of what is needed for **Remote & Kolkata Python/GenAI developer jobs** and is now starting **Module 8 (the remaining ~30% production & interview skills)**.
+The user has completed all core coding modules and is now **interview-ready**!
 
-### Immediate Next Tasks for the AI to guide the user through (in `pending_tasks.md`):
-1. **Task 1 (IN PROGRESS): API Resilience & Retries (`503` / `429` handling)**
-   - Use `tenacity` (already installed in `venv` via `google-genai`, no `pip install` needed) with `@retry` + `wait_exponential` + `genai_errors.ServerError` + FastAPI `HTTPException(status_code=503, ...)`.
-   - Step-by-step code is ready in `pending_tasks.md` — check if the user already added `generate_with_retry` to `routers/notes.py` on the office PC or needs to add/test it at home.
-2. **Task 2: Streaming Responses (SSE)**
-   - Use FastAPI `StreamingResponse` + `ai_client.aio.models.generate_content_stream(...)` so AI answers type word-by-word.
-3. **Task 3: Overlapping Text Chunking**
-   - Split large PDF pages into smaller overlapping character chunks (e.g., 800 chars with 150-char overlap) instead of 1 page = 1 chunk.
-4. **Task 4: Chat Memory & Frameworks (Interview Concepts + Practice)**
-   - Conversation history in PostgreSQL/Redis + LangChain / LangGraph / Hybrid Search / Reranking concepts.
+### Immediate Next Options for the AI to offer:
+1. **Mock GenAI Technical Interview:** Ask the user real interview questions one-by-one from `interview_questions.md` and give feedback on their answers.
+2. **Portfolio Polish:** Add a clean `README.md` (architecture diagram, endpoints, tech stack) and `Dockerfile` for GitHub/resume.
+3. **Optional Hands-On Bonus:** Implement a small LangGraph workflow or PostgreSQL Hybrid Search (`tsvector` + `pgvector`).
 
 
 ---

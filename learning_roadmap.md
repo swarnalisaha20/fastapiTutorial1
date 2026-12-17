@@ -5,8 +5,8 @@
 1. Always teach **step-by-step** in **small, easy English**.
 2. Frequently use **Laravel analogies** (Eloquent, Migrations, Form Requests, Controllers) to explain new Python/FastAPI concepts.
 3. Stop and wait for the user to complete each step before giving the next one.
-4. **Current Status:** The user has completed FastAPI Basics, PostgreSQL CRUD, Project Refactoring, GenAI Phase 1–3, and Document RAG (Module 7: `/upload-pdf` & `/ask-pdf`).
-5. **Resume point:** The user is starting **Module 8: Production GenAI (Job-Ready Interview Prep)** — starting with **Task 1: API Resilience & Retries (`tenacity` exponential backoff for `503` / `429` errors)**.
+4. **Current Status:** The user has completed **Modules 1–8** (FastAPI, Async PostgreSQL CRUD, Refactoring, LLM Control, Vector RAG, Autonomous Multi-Tool Agent, Document RAG with PDF, and Production GenAI: Retries, Streaming SSE, Chunking, Persistent Chat Memory, and Interview Concepts).
+5. **Resume point:** Ready for **Mock Technical Interviews**, portfolio polish (`README.md` / Dockerfile), or optional hands-on LangGraph / Hybrid Search practice! See `interview_questions.md` and `fastapi_cheatsheet.md` for revision.
 
 ---
 
@@ -62,10 +62,10 @@
 
 ---
 
-### ⏳ Module 8: Production GenAI (Job-Ready Interview Prep) — CURRENT FOCUS
-- [ ] **Task 1: API Resilience & Retries** (`tenacity` exponential backoff + clean `HTTPException` for `503` / `429` errors)
-- [ ] **Task 2: Streaming Responses (SSE)** (FastAPI `StreamingResponse` so AI types word-by-word)
-- [ ] **Task 3: Overlapping Text Chunking** (Split large PDF pages into overlapping character chunks)
-- [ ] **Task 4: Chat Memory & Frameworks** (Conversation history in DB + LangChain / LangGraph / Hybrid Search / Reranking concepts)
+### ✅ Module 8: Production GenAI (Job-Ready Interview Prep)
+- [x] **Task 1: API Resilience & Retries** (`tenacity` exponential backoff + clean `HTTPException` for `503` / `429` errors)
+- [x] **Task 2: Streaming Responses (SSE)** (FastAPI `StreamingResponse` + `yield` so AI types word-by-word)
+- [x] **Task 3: Overlapping Text Chunking** (Fixed-size overlapping chunks & carry-over buffer for large PDFs)
+- [x] **Task 4: Chat Memory & Frameworks** (PostgreSQL `chat_messages` memory + LangChain / LangGraph / Hybrid Search / Reranking / RAGAS in `interview_questions.md`)
 
 
