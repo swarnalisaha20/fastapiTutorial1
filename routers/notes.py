@@ -1,6 +1,6 @@
 from fastapi import APIRouter,Depends
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, or_
 from database import get_db,SessionLocal
 import models
 import schemas
@@ -213,6 +213,75 @@ async def ask_pdf(query_data: schemas.SearchQuery, db: AsyncSession = Depends(ge
         "ai_answer": response.text.strip()
     }
 
+
+@router.post("/ai/hybrid-search")
+async def hybrid_search_notes(query_data: schemas.SearchQuery, db: AsyncSession = Depends(get_db)):
+    """Hybrid Search: Combines pgvector (meaning) + Keyword Search (exact IDs/words)."""
+
+    # 1. VECTOR SEARCH (Top 5 by meaning)
+    q_embed = await ai_client.aio.models.embed_content(
+        model='gemini-embedding-001',
+        contents=query_data.question
+    )
+    q_vector = q_embed.embeddings[0].values
+
+    vector_query = (
+        select(models.Note)
+        .where(models.Note.embedding.isnot(None))
+        .order_by(models.Note.embedding.cosine_distance(q_vector))
+        .limit(5)
+    )
+    vector_results = (await db.execute(vector_query)).scalars().all()
+
+    # 2. KEYWORD SEARCH (Top 5 by exact words/IDs like INV-9042)
+    words = [w.strip("?.,!") for w in query_data.question.split() if len(w.strip("?.,!")) >= 3]
+    keyword_results = []
+    if words:
+        keyword_conditions = [
+            models.Note.title.ilike(f"%{w}%") | models.Note.content.ilike(f"%{w}%")
+            for w in words
+        ]
+        keyword_query = select(models.Note).where(or_(*keyword_conditions)).limit(5)
+        keyword_results = (await db.execute(keyword_query)).scalars().all()
+
+    # 3. MERGE BOTH LISTS (Reciprocal Rank Fusion - RRF)
+    scores = {}
+    notes_by_id = {}
+
+    for rank, note in enumerate(vector_results):
+        notes_by_id[note.id] = note
+        scores[note.id] = scores.get(note.id, 0) + 1 / (rank + 1)
+
+    for rank, note in enumerate(keyword_results):
+        notes_by_id[note.id] = note
+        scores[note.id] = scores.get(note.id, 0) + 1 / (rank + 1)
+
+    if not notes_by_id:
+        return {"answer": "No relevant notes found."}
+
+    # Sort by highest combined score and take Top 3
+    top_ids = sorted(scores, key=scores.get, reverse=True)[:3]
+    top_notes = [notes_by_id[nid] for nid in top_ids]
+
+    # 4. GENERATE ANSWER (using our retry helper!)
+    context = "\n\n".join([f"Title: {n.title}\nContent: {n.content}" for n in top_notes])
+    prompt = f"""
+    Answer the user's question using ONLY these notes:
+    {context}
+
+    Question: {query_data.question}
+    """
+
+    try:
+        response = await generate_with_retry(prompt)
+    except genai_errors.ServerError:
+        raise HTTPException(status_code=503, detail="AI service is temporarily busy. Please try again.")
+
+    return {
+        "question": query_data.question,
+        "matched_titles": [n.title for n in top_notes],
+        "ai_answer": response.text.strip()
+    }
 
 #instead of displaying only loading, show the streaming before final answer
 @router.post("/ai/chat-stream")

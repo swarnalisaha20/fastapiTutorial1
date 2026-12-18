@@ -9,6 +9,20 @@
 ### Q1. Why did you use `ai_client.aio` instead of regular `ai_client` in FastAPI?
 * **Answer:** FastAPI runs on an async ASGI event loop. Calling the synchronous Gemini client inside an `async def` route blocks the entire server thread while waiting for Google's API (3–5 seconds). Using `ai_client.aio` with `await` keeps the pipeline **end-to-end non-blocking** (`FastAPI -> Async Gemini -> asyncpg PostgreSQL`), allowing one worker to serve many users concurrently.
 
+
+
+#Note:FastAPI runs on an async ASGI event loop means? what is async ASGI event loop?
+Imagine 1 waiter (your Python process) serving 10 users:
+
+Without an Event Loop (Blocking): Waiter takes User 1's order, stands completely frozen for 4 seconds waiting for Gemini to reply, and ignores Users 2–10.
+With an Async Event Loop (await): Waiter sends User 1's request to Gemini (await), and while Gemini is thinking, immediately goes to serve Users 2, 3, and 4! As soon as Gemini replies, the loop switches back to finish User 1.
+2. What is ASGI?
+ASGI (Asynchronous Server Gateway Interface) is simply the modern Python plug/standard that connects Uvicorn (the server) to FastAPI (your code) so async / await and WebSockets/Streaming work.
+(Older Python frameworks like traditional Flask/Django used WSGI, which was synchronous and couldn't do await.)
+1-Line Interview Summary
+
+"ASGI is Python's async web server standard (used by Uvicorn + FastAPI), and the event loop is the manager that switches to other users' requests whenever code pauses at await (waiting on Gemini or PostgreSQL), giving high concurrency."
+
 ### Q2. Why did you use `async with SessionLocal() as db:` in AI tools instead of `Depends(get_db)`?
 * **Answer:** `Depends(get_db)` is FastAPI's HTTP route dependency injection — it only runs when FastAPI handles an incoming HTTP request. AI tool functions (`save_quick_note`, `search_database_notes`) are invoked by the **Gemini SDK**, not FastAPI. If `db` were a parameter, Gemini would try to fill it as a text argument and crash. So AI tools open and close their own short-lived DB session manually via `async with SessionLocal() as db:`.
 
