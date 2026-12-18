@@ -5,8 +5,8 @@
 1. Always teach **step-by-step** in **small, easy English**.
 2. Frequently use **Laravel analogies** (Eloquent, Migrations, Form Requests, Controllers) to explain new Python/FastAPI concepts.
 3. Stop and wait for the user to complete each step before giving the next one.
-4. **Current Status:** The user has completed **Modules 1–8** (FastAPI, Async PostgreSQL CRUD, Refactoring, LLM Control, Vector RAG, Autonomous Multi-Tool Agent, Document RAG with PDF, and Production GenAI: Retries, Streaming SSE, Chunking, Persistent Chat Memory, and Interview Concepts).
-5. **Resume point:** Ready for **Mock Technical Interviews**, portfolio polish (`README.md` / Dockerfile), or optional hands-on LangGraph / Hybrid Search practice! See `interview_questions.md` and `fastapi_cheatsheet.md` for revision.
+4. **Current Status:** The user has completed **Modules 1–8** plus **Hybrid Search + RRF** (`/ai/hybrid-search`) and **Mock Interview Round 1**.
+5. **Resume point:** Starting **Module 9 (Final Job-Ready Agenda)** — **Phase A: Mini LangGraph Workflow** (`pip install langgraph`), followed by `pytest`, `Dockerfile`, `README.md`, and Final Mock Interview! See `handover.md` and `pending_tasks.md`.
 
 ---
 
@@ -67,5 +67,13 @@
 - [x] **Task 2: Streaming Responses (SSE)** (FastAPI `StreamingResponse` + `yield` so AI types word-by-word)
 - [x] **Task 3: Overlapping Text Chunking** (Fixed-size overlapping chunks & carry-over buffer for large PDFs)
 - [x] **Task 4: Chat Memory & Frameworks** (PostgreSQL `chat_messages` memory + LangChain / LangGraph / Hybrid Search / Reranking / RAGAS in `interview_questions.md`)
+- [x] **Bonus 1: Hybrid Search + RRF** (`POST /notes/ai/hybrid-search` combining `pgvector` + keyword `ILIKE` + Reciprocal Rank Fusion)
+
+---
+
+### ⏳ Module 9: Final Job-Ready Polish — CURRENT FOCUS
+- [ ] **Phase A:** Mini LangGraph Workflow (`pip install langgraph` — stateful multi-step loop)
+- [ ] **Phase B:** `pytest` API tests, `Dockerfile`, and professional `README.md`
+- [ ] **Phase C:** Python Core & GenAI System Design revision + Final Mock Interview
 
 

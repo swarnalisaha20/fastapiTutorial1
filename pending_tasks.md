@@ -1,20 +1,33 @@
-# 📋 Pending Task: Interview & Portfolio Readiness (Phase 6)
+# 📋 Pending Task: Final Job-Ready Agenda (Home Computer)
 
 ***⚠️ DIRECTIVE FOR ANY AI ASSISTANT (HOME OR OFFICE COMPUTER) ⚠️***
 **The user is a Laravel developer transitioning into a Full-Stack Python GenAI Developer.**
-**DO NOT modify the Python code or DB automatically. Guide them step-by-step in simple English.**
+**DO NOT modify the Python code or DB automatically. Guide them step-by-step in simple English with Laravel analogies.**
 
 ---
 
-## ✅ Module 8 Completed!
-- [x] **Task 1:** API Resilience & Retries (`generate_with_retry` with `tenacity` + `HTTPException(503)`)
-- [x] **Task 2:** Streaming Responses (`POST /notes/ai/chat-stream` with `StreamingResponse` + `yield`)
-- [x] **Task 3:** Overlapping Text Chunking & Carry-Over Buffer design
-- [x] **Task 4:** Persistent Chat Memory (`ChatMessage` + `POST /notes/ai/memory-chat`) & Interview Concepts (`interview_questions.md`)
+## ✅ Completed So Far
+- [x] **Modules 1–7:** FastAPI, Async PostgreSQL CRUD, Refactoring, LLM Control, `pgvector` RAG, Autonomous Agent, Document RAG (Chat with PDF).
+- [x] **Module 8:** Retries (`tenacity`), Streaming (`StreamingResponse`), Overlapping Chunking & Carry-Over Buffer, Persistent Chat Memory (`/ai/memory-chat`), **Hybrid Search + RRF** (`/ai/hybrid-search`), `interview_questions.md`, and **Mock Interview Round 1 (~8/10)**.
 
 ---
 
-## 🎯 Next Optional Steps (Pick One Anytime!)
-1. **Mock GenAI Technical Interview:** Ask the user to practice answering questions from `interview_questions.md` one-by-one.
-2. **GitHub Portfolio Polish:** Help the user write a clean `README.md` (architecture, endpoints, tech stack) and `Dockerfile`.
-3. **Hands-On Bonus:** Build a small **Hybrid Search** (`pgvector` + PostgreSQL full-text) or **LangGraph** workflow demo.
+## 📅 Remaining Job-Ready Agenda
+
+### ⏳ Phase A: Mini LangGraph Workflow (START HERE AT HOME!)
+- [ ] **Step 1:** Install `langgraph` in `venv`:
+  ```powershell
+  pip install langgraph
+  ```
+- [ ] **Step 2:** Build a small stateful 2-step LangGraph agent (`State` ➔ `Nodes` ➔ `Conditional Edge`: e.g., Search Notes ➔ Check if found ➔ Retry with broader query or Answer).
+  *(Note: Also update `requirements.txt` after installing `langgraph`!)*
+
+### 🔮 Phase B: Production & Portfolio Polish
+- [ ] **Automated API Tests (`pytest`):** Write 2–3 basic FastAPI tests (like Laravel Feature Tests).
+- [ ] **Dockerize App (`Dockerfile`):** Add a simple `Dockerfile` for FastAPI deployment.
+- [ ] **Professional `README.md`:** Document architecture, tech stack, endpoints, and setup for recruiters on GitHub.
+
+### 🔮 Phase C: Final Interview Prep
+- [ ] **Python Core Quick Revision:** List comprehensions, decorators (`@retry`), generators (`yield`), `async/await` (ASGI event loop), Pydantic.
+- [ ] **GenAI System Design Basics:** Redis caching for LLM responses, token cost optimization, rate limiting, guardrails.
+- [ ] **Final Mock Interview & Resume Polish.**

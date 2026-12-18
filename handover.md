@@ -35,18 +35,23 @@
   2. Streaming responses via `POST /notes/ai/chat-stream` (`StreamingResponse` + `yield`).
   3. Overlapping chunking & carry-over buffer design for large PDFs.
   4. Persistent Chat Memory (`ChatMessage` model + `POST /notes/ai/memory-chat`).
-  5. Created `interview_questions.md` with 12 core GenAI interview Q&As.
+  5. **Hybrid Search + RRF (`POST /notes/ai/hybrid-search`)** combining `pgvector` + keyword `ILIKE` + Reciprocal Rank Fusion (`1 / (rank + 1)`).
+  6. Created `interview_questions.md` (12 Q&As) and completed **Mock Interview Round 1 (~8/10)**.
 
 ---
 
-## 🎯 EXACT NEXT STEP: Mock Interview & Portfolio Polish
+## 🎯 EXACT NEXT STEP: Mini LangGraph Workflow & Final Portfolio Polish
 
-The user has completed all core coding modules and is now **interview-ready**!
+See `pending_tasks.md` for the full **Job-Ready Agenda**!
 
-### Immediate Next Options for the AI to offer:
-1. **Mock GenAI Technical Interview:** Ask the user real interview questions one-by-one from `interview_questions.md` and give feedback on their answers.
-2. **Portfolio Polish:** Add a clean `README.md` (architecture diagram, endpoints, tech stack) and `Dockerfile` for GitHub/resume.
-3. **Optional Hands-On Bonus:** Implement a small LangGraph workflow or PostgreSQL Hybrid Search (`tsvector` + `pgvector`).
+### Immediate Next Tasks for the AI to guide the user through at Home:
+1. **Phase A — Mini LangGraph Workflow (Next Coding Task):**
+   - Install `langgraph` (`pip install langgraph`) and build one small stateful agent loop (`State` $\to$ `Nodes` $\to$ `Conditional Edge`, e.g., Search Notes $\to$ Check if found $\to$ Retry with broader query or Answer).
+2. **Phase B — Portfolio & Production Polish:**
+   - Write 2–3 `pytest` API tests (like Laravel Feature Tests).
+   - Add a clean `Dockerfile` and professional `README.md` for GitHub/resume.
+3. **Phase C — Final Interview Prep:**
+   - Quick Python core brush-up (list comprehensions, decorators, generators, ASGI event loop) + GenAI system design (Redis caching, token limits, guardrails) + Final Mock Interview!
 
 
 ---

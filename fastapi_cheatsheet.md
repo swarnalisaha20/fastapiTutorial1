@@ -733,6 +733,26 @@ When a user asks: *"Hey, what's the weather in Kolkata? Should I carry an umbrel
   4. **Save both turns:** Insert `role="user"` and `role="model"` rows into PostgreSQL and `await db.commit()`.
 * **Production Tip:** In real apps, load only the last ~20 messages (`.limit(20)`) or summarize older messages so you don't hit token limits.
 
+---
+
+### 40. Hybrid Search & RRF (`POST /notes/ai/hybrid-search`)
+
+* **Why?** Pure `pgvector` understands *meaning*, **not exact IDs** (e.g., `INV-9042`). Hybrid Search runs **Vector Search** + **Keyword Search (`ILIKE`)** and merges them.
+* **Keyword Query Trick:**
+  * Split sentence into words (`len >= 3`, strip `?.,!`), build `[title.ilike(...) | content.ilike(...) for w in words]`, and combine with `or_(*conditions)` (`*` unpacks the list).
+* **RRF Formula (`Reciprocal Rank Fusion`):**
+  ```python
+  scores[note.id] = scores.get(note.id, 0) + 1 / (rank + 1)
+  ```
+  * `rank + 1` avoids `1 / 0` (1st = `1.0`, 2nd = `0.5`, 3rd = `0.33`).
+  * `scores.get(note.id, 0)` returns current score (or `0` if unseen). Notes in **both** searches add their scores and jump to #1!
+* **Sorting Top 3:**
+  ```python
+  top_ids = sorted(scores, key=scores.get, reverse=True)[:3]
+  top_notes = [notes_by_id[nid] for nid in top_ids]
+  ```
+  * `key=scores.get` sorts IDs by their **score**, highest first (`reverse=True`).
+
 
 
 

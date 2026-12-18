@@ -29,7 +29,9 @@
 - [x] **Task 3:** Smarter text chunking (overlapping chunks & carry-over buffer for huge PDFs).
 - [x] **Task 4:** Persistent Chat Memory in PostgreSQL (`POST /notes/ai/memory-chat`) + Agentic/RAG interview concepts (`interview_questions.md`).
 
-## Phase 6: Interview & Portfolio Readiness — NEXT
-- [ ] Practice Mock GenAI Technical Interview (`interview_questions.md`).
-- [ ] Polish `README.md` / Dockerfile for GitHub portfolio.
-- [ ] *(Optional)* Build a small hands-on LangGraph or Hybrid Search demo.
+## Phase 6: Interview & Portfolio Readiness — CURRENT STEP
+- [x] Practice Mock GenAI Technical Interview Round 1 (`interview_questions.md`).
+- [x] Build **Hybrid Search + RRF** (`POST /notes/ai/hybrid-search` combining `pgvector` + keyword search).
+- [ ] **Phase A:** Build a mini **LangGraph** stateful workflow (`pip install langgraph`).
+- [ ] **Phase B:** Add `pytest` API tests, `Dockerfile`, and professional `README.md` for GitHub.
+- [ ] **Phase C:** Python Core & GenAI System Design revision + Final Mock Interview.
